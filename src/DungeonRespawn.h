@@ -73,7 +73,7 @@ public:
     DSCommandScript() : CommandScript("DSCommandScript") { }
 
     Acore::ChatCommands::ChatCommandTable GetCommands() const override;
-    static bool HandleToggle(ChatHandler* handler, bool on);
+    static bool HandleToggle(ChatHandler* handler, std::string_view argument);
 };
 
 #endif //MODULE_DUNGEONRESPAWN_H

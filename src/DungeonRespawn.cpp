@@ -301,7 +301,7 @@ Acore::ChatCommands::ChatCommandTable DSCommandScript::GetCommands() const
     return commandTable;
 }
 
-bool DSCommandScript::HandleToggle(ChatHandler* handler, bool on)
+bool DSCommandScript::HandleToggle(ChatHandler* handler, std::string_view argument)
 {
     Player* player = handler->GetPlayer();
     if (!player)
@@ -309,6 +309,21 @@ bool DSCommandScript::HandleToggle(ChatHandler* handler, bool on)
         return false;
     }
 
+    // Replies are matched by the WHEOptions add-on (WHE-common): keep their wording.
+    if (argument == "status")
+    {
+        bool optedOut = player->GetPlayerSetting(DungeonRespawnSettingSource, SETTING_DR_OPT_OUT).IsEnabled();
+        handler->SendSysMessage(optedOut ? "Dungeon respawn is currently disabled." : "Dungeon respawn is currently enabled.");
+        return true;
+    }
+
+    if (argument != "on" && argument != "off")
+    {
+        handler->SendSysMessage("Usage: .dungeonrespawn on|off|status");
+        return true;
+    }
+
+    bool on = argument == "on";
     player->UpdatePlayerSetting(DungeonRespawnSettingSource, SETTING_DR_OPT_OUT, on ? 0 : 1);
     handler->SendSysMessage(on
         ? "Dungeon respawn enabled: you will respawn at the dungeon entrance."
