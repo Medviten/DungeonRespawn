@@ -6,7 +6,15 @@
 #include "Player.h"
 #include "Config.h"
 #include "Chat.h"
+#include "CommandScript.h"
 #include <vector>
+
+// Player setting holding the opt-out flag (1 = respawn at the graveyard as usual).
+inline constexpr char const* DungeonRespawnSettingSource = "mod-dungeonrespawn";
+enum DungeonRespawnSettings
+{
+    SETTING_DR_OPT_OUT = 0
+};
 
 struct DungeonData
 {
@@ -42,10 +50,10 @@ private:
     PlayerRespawnData* GetOrCreateRespawnData(Player* /*player*/);
     void CreateRespawnData(Player* /*player*/);
     void OnPlayerReleasedGhost(Player* /*player*/) override;
-    bool OnBeforeTeleport(Player* /*player*/, uint32 /*mapid*/, float /*x*/, float /*y*/, float /*z*/, float /*orientation*/, uint32 /*options*/, Unit* /*target*/) override;
-    void OnMapChanged(Player* /*player*/) override;
-    void OnLogin(Player* /*player*/) override;
-    void OnLogout(Player* /*player*/) override;
+    bool OnPlayerBeforeTeleport(Player* /*player*/, uint32 /*mapid*/, float /*x*/, float /*y*/, float /*z*/, float /*orientation*/, uint32 /*options*/, Unit* /*target*/) override;
+    void OnPlayerMapChanged(Player* /*player*/) override;
+    void OnPlayerLogin(Player* /*player*/) override;
+    void OnPlayerLogout(Player* /*player*/) override;
 };
 
 class DSWorldScript : public WorldScript
@@ -57,6 +65,15 @@ private:
     void OnAfterConfigLoad(bool /*reload*/) override;
     void OnShutdown() override;
     void SaveRespawnData();
+};
+
+class DSCommandScript : public CommandScript
+{
+public:
+    DSCommandScript() : CommandScript("DSCommandScript") { }
+
+    Acore::ChatCommands::ChatCommandTable GetCommands() const override;
+    static bool HandleToggle(ChatHandler* handler, bool on);
 };
 
 #endif //MODULE_DUNGEONRESPAWN_H

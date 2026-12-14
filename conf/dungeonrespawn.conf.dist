@@ -10,6 +10,8 @@
 #
 #    DungeonRespawn.Enable
 #        Description: Enables the Dungeon Respawn module.
+#                     Players can opt out per character with `.dungeonrespawn off`
+#                     (kept across logins only with EnablePlayerSettings = 1).
 #        Default:     0 - Disabled
 #                     1 - Enabled
 #

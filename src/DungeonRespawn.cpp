@@ -32,6 +32,11 @@ void DSPlayerScript::OnPlayerReleasedGhost(Player* player)
         return;
     }
 
+    if (player->GetPlayerSetting(DungeonRespawnSettingSource, SETTING_DR_OPT_OUT).IsEnabled())
+    {
+        return;
+    }
+
     playersToTeleport.push_back(player->GetGUID());
 }
 
@@ -41,7 +46,7 @@ void DSPlayerScript::ResurrectPlayer(Player* player)
     player->SpawnCorpseBones();
 }
 
-bool DSPlayerScript::OnBeforeTeleport(Player* player, uint32 mapid, float /*x*/, float /*y*/, float /*z*/, float /*orientation*/, uint32 /*options*/, Unit* /*target*/)
+bool DSPlayerScript::OnPlayerBeforeTeleport(Player* player, uint32 mapid, float /*x*/, float /*y*/, float /*z*/, float /*orientation*/, uint32 /*options*/, Unit* /*target*/)
 {
     if (!drEnabled)
     {
@@ -207,7 +212,7 @@ PlayerRespawnData* DSPlayerScript::GetOrCreateRespawnData(Player* player)
     return GetOrCreateRespawnData(player);
 }
 
-void DSPlayerScript::OnMapChanged(Player* player)
+void DSPlayerScript::OnPlayerMapChanged(Player* player)
 {
     if (!player)
     {
@@ -261,7 +266,7 @@ void DSPlayerScript::CreateRespawnData(Player* player)
     respawnData.push_back(newPrData);
 }
 
-void DSPlayerScript::OnLogin(Player* player)
+void DSPlayerScript::OnPlayerLogin(Player* player)
 {
     if (!player)
     {
@@ -271,7 +276,7 @@ void DSPlayerScript::OnLogin(Player* player)
     GetOrCreateRespawnData(player);
 }
 
-void DSPlayerScript::OnLogout(Player* player)
+void DSPlayerScript::OnPlayerLogout(Player* player)
 {
     if (!player)
     {
@@ -287,8 +292,33 @@ void DSPlayerScript::OnLogout(Player* player)
     }
 }
 
+Acore::ChatCommands::ChatCommandTable DSCommandScript::GetCommands() const
+{
+    static Acore::ChatCommands::ChatCommandTable commandTable =
+    {
+        { "dungeonrespawn", HandleToggle, SEC_PLAYER, Acore::ChatCommands::Console::No },
+    };
+    return commandTable;
+}
+
+bool DSCommandScript::HandleToggle(ChatHandler* handler, bool on)
+{
+    Player* player = handler->GetPlayer();
+    if (!player)
+    {
+        return false;
+    }
+
+    player->UpdatePlayerSetting(DungeonRespawnSettingSource, SETTING_DR_OPT_OUT, on ? 0 : 1);
+    handler->SendSysMessage(on
+        ? "Dungeon respawn enabled: you will respawn at the dungeon entrance."
+        : "Dungeon respawn disabled: you will run back from the graveyard.");
+    return true;
+}
+
 void SC_AddDungeonRespawnScripts()
 {
+    new DSCommandScript();
     new DSWorldScript();
     new DSPlayerScript();
 }

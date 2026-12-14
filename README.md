@@ -4,6 +4,10 @@
 
 This module will teleport the player to the start of the dungeon on death.
 
+## Opting out
+
+Players who prefer the classic graveyard run can turn the module off for their character with `.dungeonrespawn off` (and back on with `.dungeonrespawn on`). The choice is stored as a player setting, so it only survives a relog when `EnablePlayerSettings = 1` in `worldserver.conf`.
+
 ## Install
 
 Just clone the module into your modules directory for your server, re-run cmake and compile.
