@@ -95,20 +95,17 @@ bool DSPlayerScript::OnPlayerBeforeTeleport(Player* player, uint32 mapid, float 
     playersToTeleport.erase(itToRemove);
 
     auto prData = GetOrCreateRespawnData(player);
-    if (prData)
+    if (prData && prData->dungeon.map == int32(player->GetMapId()))
     {
-        //Invalid Player Restore data, use default behaviour.
-        if (prData->dungeon.map == -1)
-        {
-            return true;
-        }
-
-        if (prData->dungeon.map != int32(player->GetMapId()))
-        {
-            return true;
-        }
-
         player->TeleportTo(prData->dungeon.map, prData->dungeon.x, prData->dungeon.y, prData->dungeon.z, prData->dungeon.o);
+        ResurrectPlayer(player);
+        return false;
+    }
+
+    // No arrival spot recorded for this dungeon (e.g. logged in inside it): use the entrance area trigger's target.
+    if (AreaTriggerTeleport const* at = sObjectMgr->GetMapEntranceTrigger(player->GetMapId()))
+    {
+        player->TeleportTo(at->target_mapId, at->target_X, at->target_Y, at->target_Z, at->target_Orientation);
         ResurrectPlayer(player);
         return false;
     }
@@ -283,13 +280,7 @@ void DSPlayerScript::OnPlayerLogout(Player* player)
         return;
     }
 
-    for (auto it = playersToTeleport.begin(); it < playersToTeleport.end(); ++it)
-    {
-        if (player->GetGUID() == (*it))
-        {
-            playersToTeleport.erase(it);
-        }
-    }
+    std::erase(playersToTeleport, player->GetGUID());
 }
 
 Acore::ChatCommands::ChatCommandTable DSCommandScript::GetCommands() const

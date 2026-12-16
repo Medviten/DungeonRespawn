@@ -3,6 +3,7 @@
 
 #include "ScriptMgr.h"
 #include "LFGMgr.h"
+#include "ObjectMgr.h"
 #include "Player.h"
 #include "Config.h"
 #include "Chat.h"
